@@ -1,0 +1,70 @@
+# ============================================================================
+#  Argus — конфигурация по умолчанию.
+#  Полный справочник ключей: Docs/CONFIG.md
+# ============================================================================
+
+[app]
+mode = "wall"          # focus | wall | grid (клавиши 1/2/3)
+fullscreen = false
+vsync = true           # выключить = больше CPU, но нет привязки к 60 Гц
+show_panel = true      # панель управления (F1)
+hud_scale = 1.0
+
+[render]
+window_width = 1280
+window_height = 720
+max_decode_fps = 24        # декод JPEG на камеру (больше не нужно)
+max_decode_width = 1600   # шире — декод с масштабом 1/2 (экономия CPU)
+
+[detector]
+backend = "remote"          # remote (сервер YOLO) | stub (демо) | none
+server_url = "http://127.0.0.1:8000"
+request_timeout_ms = 2000
+max_send_width = 480       # до этой ширины сжимаем JPEG перед отправкой
+                            # (TЗ: не перегружать сеть)
+max_fps = 8                # запросов в секунду на камеру
+min_conf = 0.35
+
+[tracker]
+iou_match = 0.25       # IoU-порог связывания детекций с треками
+min_hits = 2           # подтверждение трека после N детекций подряд
+max_misses = 24        # кадров без детекции до удаления трека
+box_smooth_tau = 0.10  # сек: постоянная сглаживания рамки (EMA)
+vel_smooth_tau = 0.25
+
+[targeting]
+acquire_time = 0.45   # сек анимации «захвата» цели
+lost_time = 0.60      # сек анимации потери
+follow_tau = 0.12     # пружина следования рамки
+zoom_factor = 2.0    # кино-зум на главной цели (Space в режиме focus)
+manual_hold_sec = 5.0
+wall_rotate_sec = 6.0  # период ротации подсветки в «стене людей»
+wall_max_slots = 20
+
+[discovery]
+enabled = true
+port = 50505           # UDP-порт маячков ESP32-CAM
+
+# --- Источники видео ----------------------------------------------------------
+# type: http (MJPEG-поток) | usb (Media Foundation, индекс из --list-cameras)
+#       synthetic (демо-сцена; seed задаёт траектории «людей»)
+# [[sources]]
+# name = "CAM-ESP32"
+# type = "http"
+# url = "http://192.168.1.42/stream"
+# max_fps = 24
+#
+# [[sources]]
+# name = "USB-0"
+# type = "usb"
+# device = 0
+# width = 1280
+# height = 720
+#
+# [[sources]]
+# name = "DEMO"
+# type = "synthetic"
+# seed = 7
+#
+# Если sources пуст — Argus сам найдёт USB-камеры, а при их отсутствии
+# включит демо-сцену (см. Docs/BUILD.md, «Демо-режим»).

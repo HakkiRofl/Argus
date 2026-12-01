@@ -1,0 +1,69 @@
+#pragma once
+// DetectorService — несущая конструкция модуля распознавания:
+// один поток на камеру, in-flight <= 1 запрос (нет очередей в сеть),
+// результаты публикуются в per-camera Mailbox для трекера (главный поток).
+
+#include <atomic>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <thread>
+#include <vector>
+
+#include "sentinel/config.hpp"
+#include "sentinel/detection.hpp"
+#include "sentinel/i_detector_backend.hpp"
+#include "util/mailbox.hpp"
+
+namespace argus {
+
+class CameraManager;
+
+/// Детекции по одному кадру, привязанные ко времени кадра.
+struct DetectionSet {
+    CameraId camera;
+    uint64_t frameSeq = 0;
+    double frameTs = 0;
+    DetectResult result;
+};
+
+class DetectorService {
+public:
+    explicit DetectorService(DetectorConfig cfg);
+    ~DetectorService();
+
+    /// Запустить воркеры по камерам менеджера и бэкенд.
+    void start(std::unique_ptr<IDetectorBackend> backend, CameraManager& cams);
+    /// Дать воркер добавленной на лету камере (панель/discovery).
+    void addCamera(const CameraId& cam);
+    void stop();
+
+    /// Результаты для потребления трекером (главный поток).
+    [[nodiscard]] Mailbox<DetectionSet>* results(const CameraId& id);
+
+    [[nodiscard]] std::string backendName() const { return backend_ ? backend_->name() : "none"; }
+
+    // Статус для HUD/панели
+    [[nodiscard]] double lastLatencyMs() const { return lastLatencyMs_.load(); }
+    [[nodiscard]] double lastOkAgeSec() const;
+    [[nodiscard]] std::string lastError() const;
+
+private:
+    void workerLoop(const CameraId cam, CameraManager& cams);
+
+    DetectorConfig cfg_;
+    std::unique_ptr<IDetectorBackend> backend_;
+    CameraManager* manager_ = nullptr;
+    std::vector<CameraId> cameraIds_;
+    std::vector<std::thread> workers_;
+    std::map<CameraId, std::unique_ptr<Mailbox<DetectionSet>>> results_;
+    std::atomic<bool> stop_{false};
+    std::atomic<double> lastLatencyMs_{0};
+    std::atomic<double> lastOkTs_{0};
+    std::atomic<double> lastErrTs_{0};
+    mutable std::mutex errMutex_;
+    std::string lastError_;
+};
+
+} // namespace argus

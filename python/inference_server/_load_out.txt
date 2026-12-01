@@ -1,0 +1,6 @@
+health: {'ok': True, 'model': 'yolov8n.onnx', 'device': 'dml', 'warm': False}
+
+DURATION=40.2s  requests_ok=640  requests_failed=0
+latency ms: p50=17.4 p90=31.8 p99=44.3 max=2637.6 min=8.2
+unique failures: 0
+LOAD_TEST OK

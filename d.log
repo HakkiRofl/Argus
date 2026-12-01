@@ -1,0 +1,11 @@
+14752304 [I] config: 0 source(s) from 'config/default.toml'
+14752309 [I] РёСЃС‚РѕС‡РЅРёРєРѕРІ РЅРµС‚ вЂ” РІРєР»СЋС‡Р°СЋ Р”Р•РњРћ-СЃС†РµРЅСѓ (СЃРј. --help)
+14752445 [I] font: C:\Windows\Fonts\consola.ttf
+14752447 [I] renderer: driver windows, output 1280x720, vsync=on
+14752450 [I] synth[DEMO]: started (640x360)
+14752452 [I] camera 'DEMO' (synthetic) registered as [synthetic:0]
+14752454 [I] decode pool: 4 thread(s), budget 1600x3200
+14752456 [I] detector[stub]: started, 1 camera worker(s)
+14752458 [I] discovery: listening UDP :50505
+14752460 [I] Argus v0.1.0: Р·Р°РїСѓСЃРє, 1 РєР°РјРµСЂ(С‹)
+14752478 [I] camera [synthetic:0]: texture 640x360

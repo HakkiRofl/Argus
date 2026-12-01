@@ -1,0 +1,306 @@
+[02.12.2026  0:22:36,07] configure start 
+-- NASM not found -> libjpeg-turbo built WITHOUT SIMD (slower). Install NASM (winget install nasm) and re-configure for speed.
+-- Populating sdl2
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: C:/Users/vanka/CLionProjects/GPO_2026/build/_deps/sdl2-subbuild
+[0/7] Performing update step for 'sdl2-populate'
+-- Already at requested tag: release-2.30.10
+[1/7] No patch step for 'sdl2-populate'
+[3/7] No configure step for 'sdl2-populate'
+[4/7] No build step for 'sdl2-populate'
+[5/7] No install step for 'sdl2-populate'
+[6/7] No test step for 'sdl2-populate'
+[7/7] Completed 'sdl2-populate'
+-- Could NOT find PkgConfig (missing: PKG_CONFIG_EXECUTABLE) 
+CMake Deprecation Warning at build/_deps/sdl2-src/CMakeLists.txt:3250 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- 
+-- SDL2 was configured with the following options:
+-- 
+-- Platform: Windows-10.0.26200
+-- 64-bit:   TRUE
+-- Compiler: C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang-cl.exe
+-- Revision: SDL-release-2.30.10-0-g9c821dc2
+-- 
+-- Subsystems:
+--   Atomic:	ON
+--   Audio:	ON
+--   Video:	ON
+--   Render:	ON
+--   Events:	ON
+--   Joystick:	ON
+--   Haptic:	ON
+--   Hidapi:	ON
+--   Power:	ON
+--   Threads:	ON
+--   Timers:	ON
+--   File:	ON
+--   Loadso:	ON
+--   CPUinfo:	ON
+--   Filesystem:	ON
+--   Sensor:	ON
+--   Locale:	ON
+--   Misc:	ON
+-- 
+-- Options:
+--   SDL2_DISABLE_INSTALL        (Wanted: ON): OFF
+--   SDL2_DISABLE_SDL2MAIN       (Wanted: OFF): OFF
+--   SDL2_DISABLE_UNINSTALL      (Wanted: OFF): OFF
+--   SDL_3DNOW                   (Wanted: OFF): OFF
+--   SDL_ALSA                    (Wanted: OFF): OFF
+--   SDL_ALSA_SHARED             (Wanted: OFF): OFF
+--   SDL_ALTIVEC                 (Wanted: ON): OFF
+--   SDL_ARMNEON                 (Wanted: OFF): OFF
+--   SDL_ARMSIMD                 (Wanted: OFF): OFF
+--   SDL_ARTS                    (Wanted: OFF): OFF
+--   SDL_ARTS_SHARED             (Wanted: OFF): OFF
+--   SDL_ASAN                    (Wanted: OFF): OFF
+--   SDL_ASSEMBLY                (Wanted: ON): ON
+--   SDL_ASSERTIONS              (Wanted: auto): auto
+--   SDL_BACKGROUNDING_SIGNAL    (Wanted: OFF): OFF
+--   SDL_CCACHE                  (Wanted: ON): OFF
+--   SDL_CLOCK_GETTIME           (Wanted: OFF): OFF
+--   SDL_COCOA                   (Wanted: OFF): OFF
+--   SDL_DBUS                    (Wanted: OFF): OFF
+--   SDL_DIRECTFB                (Wanted: OFF): OFF
+--   SDL_DIRECTFB_SHARED         (Wanted: OFF): OFF
+--   SDL_DIRECTX                 (Wanted: ON): ON
+--   SDL_DISKAUDIO               (Wanted: ON): ON
+--   SDL_DUMMYAUDIO              (Wanted: ON): ON
+--   SDL_DUMMYVIDEO              (Wanted: ON): ON
+--   SDL_ESD                     (Wanted: OFF): OFF
+--   SDL_ESD_SHARED              (Wanted: OFF): OFF
+--   SDL_FOREGROUNDING_SIGNAL    (Wanted: OFF): OFF
+--   SDL_FUSIONSOUND             (Wanted: OFF): OFF
+--   SDL_FUSIONSOUND_SHARED      (Wanted: OFF): OFF
+--   SDL_GCC_ATOMICS             (Wanted: ON): ON
+--   SDL_HIDAPI                  (Wanted: ON): ON
+--   SDL_HIDAPI_JOYSTICK         (Wanted: ON): ON
+--   SDL_HIDAPI_LIBUSB           (Wanted: OFF): OFF
+--   SDL_IBUS                    (Wanted: OFF): OFF
+--   SDL_INSTALL_TESTS           (Wanted: OFF): OFF
+--   SDL_JACK                    (Wanted: OFF): OFF
+--   SDL_JACK_SHARED             (Wanted: OFF): OFF
+--   SDL_KMSDRM                  (Wanted: OFF): OFF
+--   SDL_KMSDRM_SHARED           (Wanted: OFF): OFF
+--   SDL_LASX                    (Wanted: OFF): OFF
+--   SDL_LIBC                    (Wanted: OFF): OFF
+--   SDL_LIBICONV                (Wanted: OFF): OFF
+--   SDL_LIBSAMPLERATE           (Wanted: OFF): OFF
+--   SDL_LIBSAMPLERATE_SHARED    (Wanted: OFF): OFF
+--   SDL_LIBUDEV                 (Wanted: ON): OFF
+--   SDL_LSX                     (Wanted: OFF): OFF
+--   SDL_METAL                   (Wanted: OFF): OFF
+--   SDL_MMX                     (Wanted: ON): ON
+--   SDL_NAS                     (Wanted: OFF): OFF
+--   SDL_NAS_SHARED              (Wanted: OFF): OFF
+--   SDL_OFFSCREEN               (Wanted: ON): ON
+--   SDL_OPENGL                  (Wanted: ON): ON
+--   SDL_OPENGLES                (Wanted: ON): ON
+--   SDL_OSS                     (Wanted: OFF): OFF
+--   SDL_PIPEWIRE                (Wanted: OFF): OFF
+--   SDL_PIPEWIRE_SHARED         (Wanted: OFF): OFF
+--   SDL_PTHREADS                (Wanted: OFF): OFF
+--   SDL_PTHREADS_SEM            (Wanted: OFF): OFF
+--   SDL_PULSEAUDIO              (Wanted: OFF): OFF
+--   SDL_PULSEAUDIO_SHARED       (Wanted: OFF): OFF
+--   SDL_RENDER_D3D              (Wanted: ON): ON
+--   SDL_RENDER_METAL            (Wanted: OFF): OFF
+--   SDL_RPATH                   (Wanted: OFF): OFF
+--   SDL_RPI                     (Wanted: OFF): OFF
+--   SDL_SNDIO                   (Wanted: OFF): OFF
+--   SDL_SNDIO_SHARED            (Wanted: OFF): OFF
+--   SDL_SSE                     (Wanted: ON): ON
+--   SDL_SSE2                    (Wanted: ON): ON
+--   SDL_SSE3                    (Wanted: ON): ON
+--   SDL_SSEMATH                 (Wanted: ON): ON
+--   SDL_STATIC_PIC              (Wanted: OFF): OFF
+--   SDL_SYSTEM_ICONV            (Wanted: OFF): OFF
+--   SDL_TESTS                   (Wanted: OFF): OFF
+--   SDL_VENDOR_INFO             (Wanted: ): OFF
+--   SDL_VIRTUAL_JOYSTICK        (Wanted: ON): ON
+--   SDL_VIVANTE                 (Wanted: OFF): OFF
+--   SDL_VULKAN                  (Wanted: ON): ON
+--   SDL_WASAPI                  (Wanted: ON): ON
+--   SDL_WAYLAND                 (Wanted: OFF): OFF
+--   SDL_WAYLAND_LIBDECOR        (Wanted: OFF): OFF
+--   SDL_WAYLAND_LIBDECOR_SHARED (Wanted: OFF): OFF
+--   SDL_WAYLAND_QT_TOUCH        (Wanted: OFF): OFF
+--   SDL_WAYLAND_SHARED          (Wanted: OFF): OFF
+--   SDL_X11                     (Wanted: OFF): OFF
+--   SDL_X11_SHARED              (Wanted: OFF): OFF
+--   SDL_X11_XCURSOR             (Wanted: OFF): OFF
+--   SDL_X11_XDBE                (Wanted: OFF): OFF
+--   SDL_X11_XFIXES              (Wanted: OFF): OFF
+--   SDL_X11_XINPUT              (Wanted: OFF): OFF
+--   SDL_X11_XRANDR              (Wanted: OFF): OFF
+--   SDL_X11_XSCRNSAVER          (Wanted: OFF): OFF
+--   SDL_X11_XSHAPE              (Wanted: OFF): OFF
+--   SDL_XINPUT                  (Wanted: ON): ON
+-- 
+--  CFLAGS:        /DWIN32 /D_WINDOWS
+--  EXTRA_CFLAGS:   /W3 -Wundef -fno-strict-aliasing -Wdocumentation -Wdocumentation-unknown-command /clang:-fcomment-block-commands=threadsafety /clang:-fcomment-block-commands=deprecated -Wdeclaration-after-statement -Wshadow -Wno-unused-local-typedefs -fcolor-diagnostics -mmmx -msse -msse2 -msse3
+--  EXTRA_LDFLAGS:  
+--  EXTRA_LIBS:    kernel32;user32;gdi32;winmm;imm32;ole32;oleaut32;version;uuid;advapi32;setupapi;shell32;dinput8
+-- 
+--  Build Shared Library: OFF
+--  Build Static Library: ON
+--  Build Static Library with Position Independent Code: OFF
+-- 
+-- Populating sdl2_ttf
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: C:/Users/vanka/CLionProjects/GPO_2026/build/_deps/sdl2_ttf-subbuild
+[0/7] Performing update step for 'sdl2_ttf-populate'
+-- Already at requested tag: release-2.22.0
+[1/7] No patch step for 'sdl2_ttf-populate'
+[3/7] No configure step for 'sdl2_ttf-populate'
+[4/7] No build step for 'sdl2_ttf-populate'
+[5/7] No install step for 'sdl2_ttf-populate'
+[6/7] No test step for 'sdl2_ttf-populate'
+[7/7] Completed 'sdl2_ttf-populate'
+-- Configuring SDL2_ttf 2.22.0
+-- SDL2_ttf: Using vendored freetype library
+CMake Deprecation Warning at build/_deps/sdl2_ttf-src/external/freetype/CMakeLists.txt:113 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- Could NOT find PkgConfig (missing: PKG_CONFIG_EXECUTABLE) 
+-- Populating libjpeg-turbo
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: C:/Users/vanka/CLionProjects/GPO_2026/build/_deps/libjpeg-turbo-subbuild
+[0/7] Performing update step for 'libjpeg-turbo-populate'
+-- Already at requested tag: 3.0.4
+[1/7] Performing patch step for 'libjpeg-turbo-populate'
+-- libjpeg-turbo: patched (allow-subdir + uninstall guard)
+[3/7] No configure step for 'libjpeg-turbo-populate'
+[4/7] No build step for 'libjpeg-turbo-populate'
+[5/7] No install step for 'libjpeg-turbo-populate'
+[6/7] No test step for 'libjpeg-turbo-populate'
+[7/7] Completed 'libjpeg-turbo-populate'
+-- libjpeg-turbo: add_subdirectory allowed (Argus patch, see cmake/patches)
+-- CMAKE_BUILD_TYPE = Release
+-- VERSION = 3.0.4, BUILD = 20261201
+-- 64-bit build (x86_64)
+-- CMAKE_INSTALL_PREFIX = C:/Program Files (x86)/Argus
+-- CMAKE_INSTALL_BINDIR = bin (C:/Program Files (x86)/Argus/bin)
+-- CMAKE_INSTALL_DATAROOTDIR = share (C:/Program Files (x86)/Argus/share)
+-- CMAKE_INSTALL_DOCDIR = share/doc/Argus (C:/Program Files (x86)/Argus/share/doc/Argus)
+-- CMAKE_INSTALL_INCLUDEDIR = include (C:/Program Files (x86)/Argus/include)
+-- CMAKE_INSTALL_LIBDIR = lib (C:/Program Files (x86)/Argus/lib)
+-- Shared libraries disabled (ENABLE_SHARED = 0)
+-- Static libraries enabled (ENABLE_STATIC = 1)
+-- Arithmetic decoding support enabled (WITH_ARITH_DEC = 1)
+-- Arithmetic encoding support enabled (WITH_ARITH_ENC = 1)
+-- TurboJPEG API library enabled (WITH_TURBOJPEG = 1)
+-- TurboJPEG Java wrapper disabled (WITH_JAVA = 0)
+-- Emulating libjpeg API/ABI v6.2 (WITH_JPEG7 = 0, WITH_JPEG8 = 0)
+-- libjpeg API shared library version = 62.4.0
+-- Visual C++ run-time library: MultiThreaded (WITH_CRT_DLL = 0)
+-- Compiler flags = /DWIN32 /D_WINDOWS /O2 /Ob2 /DNDEBUG
+-- Linker flags = /machine:x64 /INCREMENTAL:NO
+-- HIDDEN = __attribute__((visibility("hidden")))
+-- INLINE = __forceinline (FORCE_INLINE = 1)
+-- THREAD_LOCAL = __declspec(thread)
+-- CMAKE_EXECUTABLE_SUFFIX = .exe
+-- SIMD extensions: None (WITH_SIMD = 0)
+-- FLOATTEST8 = no-fp-contract
+-- FLOATTEST12 = no-fp-contract
+-- Populating imgui
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: C:/Users/vanka/CLionProjects/GPO_2026/build/_deps/imgui-subbuild
+[0/7] Performing update step for 'imgui-populate'
+-- Already at requested tag: v1.91.8
+[1/7] No patch step for 'imgui-populate'
+[3/7] No configure step for 'imgui-populate'
+[4/7] No build step for 'imgui-populate'
+[5/7] No install step for 'imgui-populate'
+[6/7] No test step for 'imgui-populate'
+[7/7] Completed 'imgui-populate'
+-- Populating httplib
+-- Configuring done (0.1s)
+-- Generating done (0.1s)
+-- Build files have been written to: C:/Users/vanka/CLionProjects/GPO_2026/build/_deps/httplib-subbuild
+[0/7] Performing update step for 'httplib-populate'
+-- Already at requested tag: v0.18.5
+[1/7] No patch step for 'httplib-populate'
+[3/7] No configure step for 'httplib-populate'
+[4/7] No build step for 'httplib-populate'
+[5/7] No install step for 'httplib-populate'
+[6/7] No test step for 'httplib-populate'
+[7/7] Completed 'httplib-populate'
+-- Populating json
+-- Configuring done (0.1s)
+-- Generating done (0.1s)
+-- Build files have been written to: C:/Users/vanka/CLionProjects/GPO_2026/build/_deps/json-subbuild
+[0/7] Performing update step for 'json-populate'
+-- Already at requested tag: v3.11.3
+[1/7] No patch step for 'json-populate'
+[3/7] No configure step for 'json-populate'
+[4/7] No build step for 'json-populate'
+[5/7] No install step for 'json-populate'
+[6/7] No test step for 'json-populate'
+[7/7] Completed 'json-populate'
+-- Using the multi-header code from C:/Users/vanka/CLionProjects/GPO_2026/build/_deps/json-src/include/
+-- Populating tomlplusplus
+-- Configuring done (0.1s)
+-- Generating done (0.1s)
+-- Build files have been written to: C:/Users/vanka/CLionProjects/GPO_2026/build/_deps/tomlplusplus-subbuild
+[0/7] Performing update step for 'tomlplusplus-populate'
+-- Already at requested tag: v3.4.0
+[1/7] No patch step for 'tomlplusplus-populate'
+[3/7] No configure step for 'tomlplusplus-populate'
+[4/7] No build step for 'tomlplusplus-populate'
+[5/7] No install step for 'tomlplusplus-populate'
+[6/7] No test step for 'tomlplusplus-populate'
+[7/7] Completed 'tomlplusplus-populate'
+-- Populating doctest
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: C:/Users/vanka/CLionProjects/GPO_2026/build/_deps/doctest-subbuild
+[0/7] Performing update step for 'doctest-populate'
+-- Already at requested tag: v2.4.11
+[1/7] No patch step for 'doctest-populate'
+[3/7] No configure step for 'doctest-populate'
+[4/7] No build step for 'doctest-populate'
+[5/7] No install step for 'doctest-populate'
+[6/7] No test step for 'doctest-populate'
+[7/7] Completed 'doctest-populate'
+CMake Deprecation Warning at build/_deps/doctest-src/CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- 
+-- === Argus 0.0.9 ===
+--   C++ compiler : Clang 19.1.5
+--   Build type   : Release
+--   App          : ON
+--   Tests        : ON
+-- ================
+-- Configuring done (8.1s)
+-- Generating done (0.4s)
+-- Build files have been written to: C:/Users/vanka/CLionProjects/GPO_2026/build
+[02.12.2026  0:22:44,57] build start 
+[0/2] Re-checking globbed directories...
+ninja: no work to do.
+BUILD_OK 

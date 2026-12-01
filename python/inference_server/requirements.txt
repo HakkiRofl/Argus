@@ -1,0 +1,23 @@
+# Зависимости Argus Inference Server (Python 3.9+).
+# На мощном ПК с видеокартой ставим так (см. README.md):
+#   pip install -r requirements.txt
+fastapi>=0.110
+uvicorn>=0.29
+opencv-python-headless>=4.8
+numpy>=1.24
+
+# Детекция (Ultralytics YOLO). Ставится по умолчанию: CPU/ONNX.
+ultralytics>=8.2
+# onnx нужен ultralytics для экспорта *.pt -> *.onnx (auto-update мы отключили).
+onnx>=1.14
+
+# CUDA-бэкенд (NVIDIA). Ставьте осознанно (большой размер):
+#   pip install torch --index-url https://download.pytorch.org/whl/cu121
+
+# DirectML (AMD, Windows — включая RX 9070 XT): отдельный пакет провайдера.
+# ⚠ onnxruntime и onnxruntime-directml НЕЛЬЗЯ ставить вместе: файлы накладываются
+#   и import onnxruntime ломается (ImportError про set_default_logger_callback).
+#   Если уже случилось — лечится так:
+#     pip uninstall -y onnxruntime onnxruntime-directml
+#     pip install --no-deps onnxruntime-directml==1.24.4
+onnxruntime-directml>=1.17; sys_platform == "win32"

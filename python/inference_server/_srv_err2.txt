@@ -1,0 +1,10 @@
+2026-12-01 23:43:51,354 [INFO] выбрано устройство: dml
+2026-12-01 23:43:52,803 [INFO] экспортирована ONNX-модель: yolov8n.onnx
+2026-12-01 23:43:52,836 [INFO] модель загружена: yolov8n.onnx @ dml
+2026-12-01 23:43:53,198 [INFO] ONNX-сессия: провайдеры ['DmlExecutionProvider', 'CPUExecutionProvider']
+2026-12-01 23:43:55,532 [INFO] модель прогрета за 2.7 с
+2026-12-01 23:43:55,537 [INFO] Argus server: http://0.0.0.0:8000/v1/health
+INFO:     Started server process [28328]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
