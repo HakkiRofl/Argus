@@ -81,26 +81,26 @@ void CameraManager::stop() {
         lane->detect.close();
     }
 }
-
-bool CameraManager::addSource(SourceConfig cfg) {
-    std::unique_ptr<ICameraSource> source;
+    bool CameraManager::addSource(SourceConfig cfg) {
+    ICameraSource* raw = nullptr;
     {
         std::lock_guard<std::mutex> lock(mutex_);
         if (cfg.id.empty()) cfg.id = defaultId(cfg, lanes_.size());
         if (lanes_.count(cfg.id) != 0) return false;
+
         auto lane = std::make_unique<Lane>();
         lane->cfg = cfg;
-        source = makeSource(cfg);
+        auto source = makeSource(cfg);
         if (!source) return false;
-        lane->source = std::move(source);
+
+        raw = source.get();                 // запомнили адрес
+        lane->source = std::move(source);   // передали владение дорожке
         lanes_[cfg.id] = std::move(lane);
     }
-    // Стартуем вне лока (поток источника тут же начнёт звать onFrame).
-    {
-        std::lock_guard<std::mutex> lock(mutex_);
-        lanes_[cfg.id]->source->start(*this);
-    }
-    ARGUS_LOG_INFO("camera '%s' added on the fly as [%s]", cfg.name.c_str(), cfg.id.c_str());
+    // Стартуем вне лока: поток источника сразу начнёт звать onFrame -> lock.
+    raw->start(*this);
+    ARGUS_LOG_INFO("camera '%s' added on the fly as [%s]",
+                   cfg.name.c_str(), cfg.id.c_str());
     return true;
 }
 

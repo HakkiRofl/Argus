@@ -1,4 +1,4 @@
-[02.12.2026  0:22:36,07] configure start 
+[02.12.2026 23:23:42,82] configure start 
 -- NASM not found -> libjpeg-turbo built WITHOUT SIMD (slower). Install NASM (winget install nasm) and re-configure for speed.
 -- Populating sdl2
 -- Configuring done (0.1s)
@@ -194,14 +194,14 @@ CMake Deprecation Warning at build/_deps/sdl2_ttf-src/external/freetype/CMakeLis
 [7/7] Completed 'libjpeg-turbo-populate'
 -- libjpeg-turbo: add_subdirectory allowed (Argus patch, see cmake/patches)
 -- CMAKE_BUILD_TYPE = Release
--- VERSION = 3.0.4, BUILD = 20261201
+-- VERSION = 3.0.4, BUILD = 20261202
 -- 64-bit build (x86_64)
--- CMAKE_INSTALL_PREFIX = C:/Program Files (x86)/Argus
--- CMAKE_INSTALL_BINDIR = bin (C:/Program Files (x86)/Argus/bin)
--- CMAKE_INSTALL_DATAROOTDIR = share (C:/Program Files (x86)/Argus/share)
--- CMAKE_INSTALL_DOCDIR = share/doc/Argus (C:/Program Files (x86)/Argus/share/doc/Argus)
--- CMAKE_INSTALL_INCLUDEDIR = include (C:/Program Files (x86)/Argus/include)
--- CMAKE_INSTALL_LIBDIR = lib (C:/Program Files (x86)/Argus/lib)
+-- CMAKE_INSTALL_PREFIX = c:/Argus64
+-- CMAKE_INSTALL_BINDIR = bin (c:/Argus64/bin)
+-- CMAKE_INSTALL_DATAROOTDIR = share (c:/Argus64/share)
+-- CMAKE_INSTALL_DOCDIR = share/doc/Argus (c:/Argus64/share/doc/Argus)
+-- CMAKE_INSTALL_INCLUDEDIR = include (c:/Argus64/include)
+-- CMAKE_INSTALL_LIBDIR = lib (c:/Argus64/lib)
 -- Shared libraries disabled (ENABLE_SHARED = 0)
 -- Static libraries enabled (ENABLE_STATIC = 1)
 -- Arithmetic decoding support enabled (WITH_ARITH_DEC = 1)
@@ -222,7 +222,7 @@ CMake Deprecation Warning at build/_deps/sdl2_ttf-src/external/freetype/CMakeLis
 -- FLOATTEST12 = no-fp-contract
 -- Populating imgui
 -- Configuring done (0.1s)
--- Generating done (0.0s)
+-- Generating done (0.1s)
 -- Build files have been written to: C:/Users/vanka/CLionProjects/GPO_2026/build/_deps/imgui-subbuild
 [0/7] Performing update step for 'imgui-populate'
 -- Already at requested tag: v1.91.8
@@ -259,7 +259,7 @@ CMake Deprecation Warning at build/_deps/sdl2_ttf-src/external/freetype/CMakeLis
 -- Using the multi-header code from C:/Users/vanka/CLionProjects/GPO_2026/build/_deps/json-src/include/
 -- Populating tomlplusplus
 -- Configuring done (0.1s)
--- Generating done (0.1s)
+-- Generating done (0.0s)
 -- Build files have been written to: C:/Users/vanka/CLionProjects/GPO_2026/build/_deps/tomlplusplus-subbuild
 [0/7] Performing update step for 'tomlplusplus-populate'
 -- Already at requested tag: v3.4.0
@@ -297,10 +297,17 @@ CMake Deprecation Warning at build/_deps/doctest-src/CMakeLists.txt:1 (cmake_min
 --   App          : ON
 --   Tests        : ON
 -- ================
--- Configuring done (8.1s)
+-- Configuring done (7.6s)
 -- Generating done (0.4s)
 -- Build files have been written to: C:/Users/vanka/CLionProjects/GPO_2026/build
-[02.12.2026  0:22:44,57] build start 
+[02.12.2026 23:23:50,97] build start 
 [0/2] Re-checking globbed directories...
-ninja: no work to do.
+[1/9] Building CXX object src\CMakeFiles\argus_core.dir\ui\panel.cpp.obj
+[2/9] Building CXX object apps\sentinel\CMakeFiles\argus.dir\main.cpp.obj
+[3/9] Building CXX object src\CMakeFiles\argus_core.dir\detect\detector_service.cpp.obj
+[4/9] Building CXX object src\CMakeFiles\argus_core.dir\app\application.cpp.obj
+[5/9] Building CXX object src\CMakeFiles\argus_core.dir\detect\remote_backend.cpp.obj
+[6/9] Linking CXX static library src\argus_core.lib
+[7/9] Linking CXX executable tests\argus_tests.exe
+[8/9] Linking CXX executable apps\sentinel\argus.exe
 BUILD_OK 

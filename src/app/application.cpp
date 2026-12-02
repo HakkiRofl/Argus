@@ -122,10 +122,12 @@ bool Application::init(const Args& args) {
 }
 
 void Application::shutdown() {
-    if (!running_ && !pool_ && !detector_) return;
+    if (!running_ && !pool_ && detector_.load() == nullptr) return;
     running_ = false;
 
-    detector_.reset();       // 1: стоп воркеров детекции (до камер!)
+    if (probeThread_.joinable()) probeThread_.join();  // фоновая проверка сервера
+    if (applyThread_.joinable()) applyThread_.join();  // не даём swap'у пересечься
+    detector_.store(nullptr);  // 1: стоп воркеров детекции (до камер!)
     cams_.stop();            // 2: стоп источников
     if (pool_) pool_->stop();  // 3: стоп декод-пула
     if (discovery_) discovery_->stop();
@@ -201,8 +203,8 @@ void Application::pump(double /*now*/, double /*dt*/) {
         if (auto decoded = pool_->consume(id)) {
             renderer_.updateCamera(*decoded);
         }
-        if (detector_) {
-            if (auto* box = detector_->results(id)) {
+        if (auto det = detector_.load()) {
+            if (auto* box = det->results(id)) {
                 while (auto set = box->consumeNewest()) {
                     auto it = trackers_.find(id);
                     if (it != trackers_.end() && set->result.ok) {
@@ -344,12 +346,14 @@ void Application::draw(double now, double dt) {
     hud.fps = fps_;
     hud.camCount = (int)camIds_.size();
     hud.peopleCount = peopleCount_;
-    hud.backend = detector_ ? detector_->backendName() : "none";
-    if (detector_) {
-        hud.serverLatencyMs = detector_->lastLatencyMs();
-        hud.serverOnline = detector_->lastOkAgeSec() >= 0 && detector_->lastOkAgeSec() < 5.0;
-        if (!detector_->lastError().empty() && !hud.serverOnline) {
-            hud.note = detector_->lastError();
+    auto det = detector_.load();
+    hud.backend = det ? det->backendName() : "none";
+    if (det) {
+        hud.serverLatencyMs = det->lastLatencyMs();
+        const double age = det->lastOkAgeSec();
+        hud.serverOnline = age >= 0 && age < 5.0;
+        if (!det->lastError().empty() && !hud.serverOnline) {
+            hud.note = det->lastError();
         }
     }
     overlay::drawHud(renderer_, hud, cfg_.app.hudScale);
@@ -541,12 +545,21 @@ void Application::addHttpCamera(const std::string& url, const std::string& name)
     s.name = name.empty() ? ("CAM-" + std::to_string(cams_.ids().size() + 1)) : name;
     s.kind = SourceKind::HttpMjpeg;
     s.url = url;
+    // Совпадает с CameraManager::defaultId для HttpMjpeg.
+    // Раньше брали ids.back() из std::map — это НЕ только что добавленная
+    // камера (порядок ключей алфавитный), и детектор не получал воркер.
+    s.id = "http:" + url;
     s.enabled = true;
     if (!cams_.addSource(s)) return;
     const std::vector<CameraId> ids = cams_.ids();
     camIds_ = ids;
-    ensureTracker(ids.back());
-    if (detector_) detector_->addCamera(ids.back());
+    ensureTracker(s.id);
+    // Сериализуемся с applyDetectorSettings: если swap сейчас в полёте,
+    // новый детектор подхватит камеру через sync-цикл в applyThread_.
+    {
+        std::lock_guard<std::mutex> lock(detectorSwapMutex_);
+        if (auto det = detector_.load()) det->addCamera(s.id);
+    }
 }
 
 void Application::removeCamera(const CameraId& id) {
@@ -560,30 +573,80 @@ void Application::removeCamera(const CameraId& id) {
 }
 
 void Application::applyDetectorSettings() {
-    detector_.reset();
-    if (cfg_.detector.backend == DetectorBackendKind::None) {
-        ARGUS_LOG_INFO("детектор: выключен");
+    // Если фоновая смена уже идёт — не накапливаем «Применить», пропускаем клик.
+    if (applyRunning_.exchange(true)) {
+        ARGUS_LOG_INFO("детектор: применение уже выполняется, клик пропущен");
         return;
     }
-    // Сиды синтетических камер (для идеального демо-наведения).
+    if (applyThread_.joinable()) applyThread_.join();
+
+    // Снимок конфига делаем в UI-потоке: пользователь может менять поля
+    // слайдеров сразу после клика.
+    const DetectorConfig dcfg = cfg_.detector;
     std::map<CameraId, int> seeds;
     for (const SourceConfig& s : cams_.sourceConfigs()) {
         if (s.kind == SourceKind::Synthetic) seeds[s.id] = s.seed;
     }
-    std::unique_ptr<IDetectorBackend> backend;
-    if (cfg_.detector.backend == DetectorBackendKind::Stub) {
-        backend = std::make_unique<StubBackend>(std::move(seeds));
-    } else {
-        backend = std::make_unique<CompositeBackend>(std::move(seeds), cfg_.detector);
-    }
-    detector_ = std::make_unique<DetectorService>(cfg_.detector);
-    detector_->start(std::move(backend), cams_);
+
+    applyThread_ = std::thread(
+        [this, dcfg, seeds = std::move(seeds)]() mutable {
+            // 1) Снимаем текущий детектор и глушим его ЗДЕСЬ, в фоне.
+            //    Именно этот join раньше блокировал UI (воркер в
+            //    RemoteBackend::detect с таймаутами до ~3 с).
+            std::shared_ptr<DetectorService> oldDet;
+            {
+                std::lock_guard<std::mutex> lock(detectorSwapMutex_);
+                oldDet = detector_.exchange(std::shared_ptr<DetectorService>{});
+            }
+            if (oldDet) {
+                oldDet->stop();   // явный stop здесь — join в фоновом потоке
+                oldDet.reset();
+            }
+
+            if (dcfg.backend == DetectorBackendKind::None) {
+                ARGUS_LOG_INFO("детектор: выключен");
+                applyRunning_ = false;
+                return;
+            }
+
+            // 2) Собираем новый бэкенд и стартуем — тоже в фоне.
+            std::unique_ptr<IDetectorBackend> backend;
+            if (dcfg.backend == DetectorBackendKind::Stub) {
+                backend = std::make_unique<StubBackend>(std::move(seeds));
+            } else {
+                backend = std::make_unique<CompositeBackend>(std::move(seeds), dcfg);
+            }
+            auto newDet = std::make_shared<DetectorService>(dcfg);
+            newDet->start(std::move(backend), cams_);
+
+            // 3) Публикуем новый детектор — атомарно.
+            {
+                std::lock_guard<std::mutex> lock(detectorSwapMutex_);
+                detector_.store(newDet);
+            }
+            // 4) Sync: подхватываем камеры, добавленные в cams_ пока мы
+            //    свапали (их мог не увидеть newDet->start(); addCamera
+            //    идемпотентен — для уже известных сразу return).
+            for (const auto& id : cams_.ids()) newDet->addCamera(id);
+
+            applyRunning_ = false;
+        });
 }
 
-std::string Application::testServerConnection() {
-    RemoteBackend probe(cfg_.detector);
-    std::string note;
-    return probe.health(note) ? ("OK: " + note) : ("ОШИБКА: " + note);
+void Application::startServerProbe() {
+    if (probeRunning_) return;                 // повторный клик игнорируем
+    if (probeThread_.joinable()) probeThread_.join();  // прибрать прошлый поток
+    probeResult_.clear();
+    probeRunning_ = true;
+    // Копируем настройки в потоке UI (дальше панель может их менять).
+    const DetectorConfig cfg = cfg_.detector;
+    probeThread_ = std::thread([this, cfg] {
+        RemoteBackend probe(cfg);
+        std::string note;
+        const bool ok = probe.health(note);
+        probeResult_ = ok ? ("OK: " + note) : ("ОШИБКА: " + note);
+        probeRunning_ = false;  // после записи результата
+    });
 }
 
 void Application::buildPanel() {
@@ -635,10 +698,18 @@ void Application::buildPanel() {
         if (ImGui::InputText("URL сервера", url, sizeof(url))) {
             cfg_.detector.serverUrl = url;
         }
-        if (ImGui::Button("Проверить")) panelNote_ = testServerConnection();
+        if (ImGui::Button("Проверить")) startServerProbe();
         ImGui::SameLine();
         if (ImGui::Button("Применить")) applyDetectorSettings();
-        if (!panelNote_.empty()) ImGui::TextWrapped("%s", panelNote_.c_str());
+        if (applyRunning()) {
+            ImGui::SameLine();
+            ImGui::TextDisabled("применяю…");
+        }
+        if (probeRunning()) {
+            ImGui::TextDisabled("Проверяю сервер... (UI не блокируется)");
+        } else if (!probeResult_.empty()) {
+            ImGui::TextWrapped("%s", probeResult_.c_str());
+        }
         ImGui::SliderFloat("Порог уверенности", &cfg_.detector.minConf, 0.05f, 0.9f);
         ImGui::SliderInt("Ширина отправки", &cfg_.detector.maxSendWidth, 240, 960);
         ImGui::SliderInt("Запросов/сек на камеру", &cfg_.detector.maxFps, 2, 20);

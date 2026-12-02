@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import logging
 import os
+import socket
 import threading
 import time
 
@@ -35,6 +36,7 @@ os.environ.setdefault("ULTRALYTICS_SKIP_REQUIREMENTS_CHECKS", "1")
 import cv2
 import numpy as np
 from fastapi import FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 import uvicorn
 
@@ -212,9 +214,14 @@ async def detect(request: Request) -> JSONResponse:
     h, w = img.shape[:2]
     # Один инференс за раз: GPU-модель гонять конкурентно бессмысленно,
     # сериализуем обращения к модели.
+    # ВАЖНО: инференс уводим в threadpool (run_in_threadpool). Раньше модель
+    # считалась прямо в async-эндпоинте и БЛОКИРОВАЛА event loop uvicorn:
+    # пока шёл долгий predict (прогрев DirectML и т.п.), зависали ВСЕ
+    # запросы, включая /v1/health — клиент Argus при этом выглядел
+    # «зависшим» на кнопке Проверить/Применить.
     with _STATE["lock"]:
         try:
-            payload = _detect_array(img)
+            payload = await run_in_threadpool(_detect_array, img)
         except Exception as exc:  # noqa: BLE001
             log.exception("detect failed: %s", exc)
             return JSONResponse({"ok": False, "error": str(exc)}, status_code=500)
@@ -230,6 +237,27 @@ async def detect(request: Request) -> JSONResponse:
     }
     response.update(payload)
     return JSONResponse(response)
+
+
+def _lan_ips() -> list[str]:
+    """Все IPv4-адреса этого ПК (кроме loopback) — чтобы не угадывать,
+    какой IP вводить в Argus при подключении по LAN/Radmin VPN."""
+    ips: set[str] = set()
+    try:
+        for ip in socket.gethostbyname_ex(socket.gethostname())[2]:
+            if not ip.startswith("127."):
+                ips.add(ip)
+    except OSError:
+        pass
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.settimeout(0)
+        s.connect(("8.8.8.8", 80))  # никакие пакеты не отправляются
+        ips.add(s.getsockname()[0])
+        s.close()
+    except OSError:
+        pass
+    return sorted(ips)
 
 
 def main() -> None:
@@ -253,6 +281,18 @@ def main() -> None:
     _load_model(args.model, device)
 
     log.info("Argus server: http://%s:%d/v1/health", args.host, args.port)
+    lan = _lan_ips()
+    if lan:
+        log.info("адреса этого ПК для подключения из Argus (URL сервера):")
+        for ip in lan:
+            log.info("  http://%s:%d", ip, args.port)
+    else:
+        log.warning("не удалось определить LAN-адрес; попробуйте ipconfig")
+    if os.name == "nt":
+        log.info("если Argus не подключается даже в локальной сети — "
+                 "разрешите порт %d в Windows Firewall (на этом ПК):", args.port)
+        log.info('  netsh advfirewall firewall add rule name="Argus Server" '
+                 'dir=in action=allow protocol=TCP localport=%d', args.port)
     uvicorn.run(app, host=args.host, port=args.port, log_level="info")
 
 

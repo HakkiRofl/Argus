@@ -62,7 +62,10 @@ private:
     std::atomic<double> lastLatencyMs_{0};
     std::atomic<double> lastOkTs_{0};
     std::atomic<double> lastErrTs_{0};
-    mutable std::mutex errMutex_;
+    mutable std::mutex errMutex_;      // lastError_
+    mutable std::mutex controlMutex_;  // start/stop/addCamera: manager_, backend_,
+    // cameraIds_, workers_
+    mutable std::mutex resultsMutex_;  // results_ (map read/write)
     std::string lastError_;
 };
 

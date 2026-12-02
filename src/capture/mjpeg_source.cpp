@@ -6,6 +6,7 @@
 #include <httplib.h>
 
 #include "media/jpeg.hpp"
+#include "sentinel/version.hpp"
 #include "util/log.hpp"
 #include "util/time.hpp"
 
@@ -117,7 +118,7 @@ void MjpegSource::run() {
         };
 
         auto result = cli.Get(path_.c_str(),
-                              {{"User-Agent", "Argus/0.1"},
+                              {{"User-Agent", "Argus/" ARGUS_VERSION_STRING},
                                {"Accept", "multipart/x-mixed-replace, image/jpeg"}},
                               receiver);
         if (result && result->status == 200) {

@@ -5,7 +5,7 @@ cmake_minimum_required(VERSION 3.24)
 #  PC-приложение: C++20 / SDL2 / ImGui / libjpeg-turbo / cpp-httplib
 # ==============================================================================
 project(Argus
-    VERSION 0.0.9
+    VERSION 0.0.10
     DESCRIPTION "Multi-camera person targeting system"
     LANGUAGES C CXX)
 
@@ -22,6 +22,11 @@ set(CMAKE_C_STANDARD 11)
 
 # Корень проекта (используется в подпроектах для include/ и config/).
 set(ARGUS_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
+
+# Версия приложения для ВСЕЙ программы — из project(... VERSION ...) выше.
+# Генерируем include/sentinel/version.hpp (шаблон: cmake/version.hpp.in).
+configure_file(cmake/version.hpp.in
+               ${CMAKE_BINARY_DIR}/generated/sentinel/version.hpp @ONLY)
 
 # --- Опции --------------------------------------------------------------------
 option(ARGUS_BUILD_APP           "Build Argus GUI application"   ON)

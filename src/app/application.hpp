@@ -7,8 +7,12 @@
 
 #include <map>
 #include <memory>
+#include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
+
+#include <atomic>
 
 #include "capture/camera_manager.hpp"
 #include "detect/detector_service.hpp"
@@ -58,7 +62,11 @@ public:
     void addHttpCamera(const std::string& url, const std::string& name);
     void removeCamera(const CameraId& id);
     void applyDetectorSettings();
-    [[nodiscard]] std::string testServerConnection();
+    /// Асинхронная проверка /v1/health: НЕ блокирует поток UI (раньше
+    /// «Проверить» замораживал панель до ~10 c — выглядело как зависание).
+    void startServerProbe();
+    [[nodiscard]] bool probeRunning() const { return probeRunning_; }
+    [[nodiscard]] bool applyRunning() const { return applyRunning_; }
 
 private:
     bool init(const Args& args);
@@ -85,7 +93,9 @@ private:
     Panel panel_;
     CameraManager cams_;
     std::unique_ptr<DecodePool> pool_;
-    std::unique_ptr<DetectorService> detector_;
+    // Атомарный shared_ptr: swap при «Применить» в фоновом потоке,
+    // чтение из pump/draw — без блокировки UI на join воркеров.
+    std::atomic<std::shared_ptr<DetectorService>> detector_{nullptr};
     std::unique_ptr<BeaconListener> discovery_;
 
     std::vector<CameraId> camIds_;
@@ -102,6 +112,16 @@ private:
     double fps_ = 0.0;
     int peopleCount_ = 0;
     std::string panelNote_;  // результат «Проверить соединение»
+
+    // Фоновая проверка сервера (кнопка «Проверить»).
+    std::thread probeThread_;
+    std::atomic<bool> probeRunning_{false};
+    std::string probeResult_;   // пишется из фонового потока до сброса флага
+
+    // Фоновое применение настроек детектора (кнопка «Применить»).
+    std::thread applyThread_;
+    std::atomic<bool> applyRunning_{false};
+    std::mutex detectorSwapMutex_;   // сериализует exchange detector_ и addCamera
 };
 
 } // namespace argus

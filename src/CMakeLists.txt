@@ -12,6 +12,7 @@ target_include_directories(argus_core
     PUBLIC
         $<BUILD_INTERFACE:${ARGUS_ROOT}/include>
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+        $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/generated>
     PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}
 )

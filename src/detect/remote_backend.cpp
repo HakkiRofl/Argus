@@ -65,11 +65,12 @@ std::string RemoteBackend::path() const {
 
 bool RemoteBackend::health(std::string& note) const {
     httplib::Client cli(host(), port());
-    cli.set_connection_timeout(5);
-    cli.set_read_timeout(5);
+    cli.set_connection_timeout(3);
+    cli.set_read_timeout(3);
     auto res = cli.Get("/v1/health");
     if (!res) {
-        note = "connection failed: " + httplib::to_string(res.error());
+        note = "нет соединения: " + httplib::to_string(res.error()) +
+               " (проверьте IP/порт и firewall на ПК с сервером)";
         return false;
     }
     if (res->status != 200) {
@@ -82,6 +83,9 @@ bool RemoteBackend::health(std::string& note) const {
             note = j.value("model", "?") + " @ " + j.value("device", "?");
             return true;
         }
+        // Сервер жив, но модель не загрузилась (см. логи server.py).
+        note = "сервер отвечает, но модель не загружена (ok=false)";
+        return false;
     } catch (const std::exception&) {
     }
     note = "bad health payload";
@@ -116,9 +120,12 @@ DetectResult RemoteBackend::detect(const Frame& frame) {
 
     // --- POST /v1/detect --------------------------------------------------
     httplib::Client cli(host(), port());
-    cli.set_connection_timeout(3);
-    cli.set_read_timeout(cfg_.requestTimeoutMs / 1000 + 1);
-    cli.set_write_timeout(cfg_.requestTimeoutMs / 1000 + 1);
+    cli.set_connection_timeout(2);
+    // Точность до мс: 2000 мс, а не «2000/1000 + 1 = 3 с».
+    cli.set_read_timeout(cfg_.requestTimeoutMs / 1000,
+                    (cfg_.requestTimeoutMs % 1000) * 1000);
+    cli.set_write_timeout(cfg_.requestTimeoutMs / 1000,
+                    (cfg_.requestTimeoutMs % 1000) * 1000);
 
     httplib::Headers headers{
         {"Content-Type", "image/jpeg"},
