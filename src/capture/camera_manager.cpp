@@ -78,7 +78,7 @@ void CameraManager::stop() {
     for (auto& lane : lanes) {
         if (lane->source) lane->source->stop();
         lane->display.close();
-        lane->detect.close();
+        if (lane->detect) lane->detect->close();
     }
 }
     bool CameraManager::addSource(SourceConfig cfg) {
@@ -104,6 +104,12 @@ void CameraManager::stop() {
     return true;
 }
 
+std::shared_ptr<Mailbox<Frame>> CameraManager::detectMailbox(const CameraId& id) const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    auto it = lanes_.find(id);
+    return it == lanes_.end() ? nullptr : it->second->detect;
+}
+
 void CameraManager::removeSource(const CameraId& id) {
     std::unique_ptr<Lane> lane;
     {
@@ -114,6 +120,13 @@ void CameraManager::removeSource(const CameraId& id) {
         lanes_.erase(it);
     }
     if (lane && lane->source) lane->source->stop();
+    if (lane) {
+        // Будим воркер детектора (если он в waitNewest). Mailbox живёт,
+        // пока воркер держит свой shared_ptr — поэтому lane может быть
+        // разрушен сразу после.
+        lane->display.close();
+        if (lane->detect) lane->detect->close();
+    }
 }
 
 std::vector<CameraId> CameraManager::ids() const {
@@ -156,7 +169,7 @@ void CameraManager::onFrame(Frame&& frame) {
     // Дисплейная копия нужна только если есть непрочитанное потребителем:
     // просто кладём копию — DisplayMailbox перезапишет её новым кадром.
     lane.display.push(frame);  // копия
-    lane.detect.push(std::move(frame));
+    lane.detect->push(std::move(frame));
 }
 
 } // namespace argus

@@ -5,7 +5,7 @@ cmake_minimum_required(VERSION 3.24)
 #  PC-приложение: C++20 / SDL2 / ImGui / libjpeg-turbo / cpp-httplib
 # ==============================================================================
 project(Argus
-    VERSION 0.0.10
+    VERSION 0.0.11
     DESCRIPTION "Multi-camera person targeting system"
     LANGUAGES C CXX)
 

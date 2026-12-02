@@ -24,7 +24,9 @@ public:
         SourceConfig cfg;
         std::unique_ptr<ICameraSource> source;
         Mailbox<Frame> display;  // -> DecodePool
-        Mailbox<Frame> detect;   // -> DetectorService
+        // shared_ptr, чтобы воркер DetectorService мог пережить удаление Lane.
+        std::shared_ptr<Mailbox<Frame>> detect =
+        std::make_shared<Mailbox<Frame>>();
     };
 
     CameraManager() = default;
@@ -44,6 +46,10 @@ public:
 
     /// Дорожка камеры (может быть nullptr, если id неизвестен).
     [[nodiscard]] Lane* lane(const CameraId& id);
+
+    /// Снимок shared_ptr на detect-mailbox: воркер детектора хранит его
+    /// и продолжает работать даже после removeSource.
+    [[nodiscard]] std::shared_ptr<Mailbox<Frame>> detectMailbox(const CameraId& id) const;
 
     /// Живой статус источников для HUD/панели.
     [[nodiscard]] std::vector<std::pair<SourceConfig, std::string>> statusLines() const;

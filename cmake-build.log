@@ -1,4 +1,4 @@
-[02.12.2026 23:23:42,82] configure start 
+[02.12.2026 23:45:51,31] configure start 
 -- NASM not found -> libjpeg-turbo built WITHOUT SIMD (slower). Install NASM (winget install nasm) and re-configure for speed.
 -- Populating sdl2
 -- Configuring done (0.1s)
@@ -222,7 +222,7 @@ CMake Deprecation Warning at build/_deps/sdl2_ttf-src/external/freetype/CMakeLis
 -- FLOATTEST12 = no-fp-contract
 -- Populating imgui
 -- Configuring done (0.1s)
--- Generating done (0.1s)
+-- Generating done (0.0s)
 -- Build files have been written to: C:/Users/vanka/CLionProjects/GPO_2026/build/_deps/imgui-subbuild
 [0/7] Performing update step for 'imgui-populate'
 -- Already at requested tag: v1.91.8
@@ -246,7 +246,7 @@ CMake Deprecation Warning at build/_deps/sdl2_ttf-src/external/freetype/CMakeLis
 [7/7] Completed 'httplib-populate'
 -- Populating json
 -- Configuring done (0.1s)
--- Generating done (0.1s)
+-- Generating done (0.0s)
 -- Build files have been written to: C:/Users/vanka/CLionProjects/GPO_2026/build/_deps/json-subbuild
 [0/7] Performing update step for 'json-populate'
 -- Already at requested tag: v3.11.3
@@ -291,23 +291,26 @@ CMake Deprecation Warning at build/_deps/doctest-src/CMakeLists.txt:1 (cmake_min
 
 
 -- 
--- === Argus 0.0.9 ===
+-- === Argus 0.0.10 ===
 --   C++ compiler : Clang 19.1.5
 --   Build type   : Release
 --   App          : ON
 --   Tests        : ON
 -- ================
--- Configuring done (7.6s)
--- Generating done (0.4s)
+-- Configuring done (6.8s)
+-- Generating done (0.3s)
 -- Build files have been written to: C:/Users/vanka/CLionProjects/GPO_2026/build
-[02.12.2026 23:23:50,97] build start 
+[02.12.2026 23:45:58,51] build start 
 [0/2] Re-checking globbed directories...
-[1/9] Building CXX object src\CMakeFiles\argus_core.dir\ui\panel.cpp.obj
-[2/9] Building CXX object apps\sentinel\CMakeFiles\argus.dir\main.cpp.obj
-[3/9] Building CXX object src\CMakeFiles\argus_core.dir\detect\detector_service.cpp.obj
-[4/9] Building CXX object src\CMakeFiles\argus_core.dir\app\application.cpp.obj
-[5/9] Building CXX object src\CMakeFiles\argus_core.dir\detect\remote_backend.cpp.obj
-[6/9] Linking CXX static library src\argus_core.lib
-[7/9] Linking CXX executable tests\argus_tests.exe
-[8/9] Linking CXX executable apps\sentinel\argus.exe
+[1/12] Building CXX object src\CMakeFiles\argus_core.dir\ui\panel.cpp.obj
+[2/12] Building CXX object src\CMakeFiles\argus_core.dir\capture\camera_manager.cpp.obj
+[3/12] Building CXX object apps\sentinel\CMakeFiles\argus.dir\main.cpp.obj
+[4/12] Building CXX object src\CMakeFiles\argus_core.dir\detect\detector_service.cpp.obj
+[5/12] Building CXX object src\CMakeFiles\argus_core.dir\render\renderer.cpp.obj
+[6/12] Building CXX object src\CMakeFiles\argus_core.dir\app\application.cpp.obj
+[7/12] Building CXX object src\CMakeFiles\argus_core.dir\capture\mjpeg_source.cpp.obj
+[8/12] Building CXX object src\CMakeFiles\argus_core.dir\detect\remote_backend.cpp.obj
+[9/12] Linking CXX static library src\argus_core.lib
+[10/12] Linking CXX executable tests\argus_tests.exe
+[11/12] Linking CXX executable apps\sentinel\argus.exe
 BUILD_OK 

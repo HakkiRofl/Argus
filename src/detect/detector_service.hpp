@@ -50,13 +50,18 @@ public:
     [[nodiscard]] std::string lastError() const;
 
 private:
-    void workerLoop(const CameraId cam, CameraManager& cams);
+    void workerLoop(const CameraId cam,
+                    std::shared_ptr<Mailbox<Frame>> frames);
 
     DetectorConfig cfg_;
     std::unique_ptr<IDetectorBackend> backend_;
     CameraManager* manager_ = nullptr;
-    std::vector<CameraId> cameraIds_;
-    std::vector<std::thread> workers_;
+    struct Worker {
+        CameraId cam;
+        std::thread thread;
+        std::shared_ptr<Mailbox<Frame>> frames;  ///< держит mailbox живым
+    };
+    std::vector<Worker> workers_;
     std::map<CameraId, std::unique_ptr<Mailbox<DetectionSet>>> results_;
     std::atomic<bool> stop_{false};
     std::atomic<double> lastLatencyMs_{0};

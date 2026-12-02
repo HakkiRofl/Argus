@@ -13,58 +13,78 @@ DetectorService::DetectorService(DetectorConfig cfg) : cfg_(std::move(cfg)) {}
 DetectorService::~DetectorService() { stop(); }
 
 void DetectorService::start(std::unique_ptr<IDetectorBackend> backend, CameraManager& cams) {
+    std::lock_guard<std::mutex> controlLock(controlMutex_);
     backend_ = std::move(backend);
     manager_ = &cams;
     stop_ = false;
     for (const CameraId& id : cams.ids()) {
-        results_[id] = std::make_unique<Mailbox<DetectionSet>>();
-        cameraIds_.push_back(id);
-        workers_.emplace_back(&DetectorService::workerLoop, this, id, std::ref(cams));
+        auto frames = cams.detectMailbox(id);
+        if (!frames) continue;
+        {
+            std::lock_guard<std::mutex> resultsLock(resultsMutex_);
+            results_[id] = std::make_unique<Mailbox<DetectionSet>>();
+        }
+        Worker w;
+        w.cam = id;
+        w.frames = frames;
+        w.thread = std::thread(&DetectorService::workerLoop, this, id, frames);
+        workers_.push_back(std::move(w));
     }
     ARGUS_LOG_INFO("detector[%s]: started, %zu camera worker(s)",
-                   backendName().c_str(), cameraIds_.size());
+                   backendName().c_str(), workers_.size());
 }
 
 
 void DetectorService::addCamera(const CameraId& cam) {
     std::lock_guard<std::mutex> controlLock(controlMutex_);
     if (stop_ || !manager_ || !backend_) return;
+    for (const Worker& w : workers_) {
+        if (w.cam == cam) return;
+    }
+    auto frames = manager_->detectMailbox(cam);
+    if (!frames) return;
     {
         std::lock_guard<std::mutex> resultsLock(resultsMutex_);
-        if (results_.count(cam) != 0) return;
         results_[cam] = std::make_unique<Mailbox<DetectionSet>>();
     }
-    cameraIds_.push_back(cam);
-    workers_.emplace_back(&DetectorService::workerLoop, this, cam, std::ref(*manager_));
+    Worker w;
+    w.cam = cam;
+    w.frames = frames;
+    w.thread = std::thread(&DetectorService::workerLoop, this, cam, frames);
+    workers_.push_back(std::move(w));
     ARGUS_LOG_INFO("detector: воркер добавлен для [%s]", cam.c_str());
 }
 
 void DetectorService::stop() {
     std::lock_guard<std::mutex> controlLock(controlMutex_);
     stop_ = true;
-    // Разбудить воркеры (ждут в waitNewest): закрываем detect-mailbox каждой камеры.
-    if (manager_) {
-        for (const CameraId& id : cameraIds_) {
-            if (auto* lane = manager_->lane(id)) lane->detect.close();
-        }
-    }
+
+    // 1) Будим воркеры по results-mailbox (на случай, если они в push).
     {
         std::lock_guard<std::mutex> resultsLock(resultsMutex_);
         for (auto& [id, box] : results_) box->close();
     }
+    // 2) Будим воркеры в waitNewest по frame-mailbox.
+    //    КРИТИЧНО: делаем через свой shared_ptr, а не через manager_->lane(id),
+    //    потому что камеру могли уже удалить (lane == nullptr), а воркер
+    //    всё ещё висит на её mailbox.
     for (auto& w : workers_) {
-        if (w.joinable()) w.join();
+        if (w.frames) w.frames->close();
+    }
+    // 3) Join — теперь гарантированно конечен.
+    for (auto& w : workers_) {
+        if (w.thread.joinable()) w.thread.join();
+    }
+    // 4) Возвращаем frame-mailbox в рабочее состояние — если Lane ещё
+    //    жив (камеру не удалили), следующий DetectorService его подхватит.
+    //    Для удалённых камер reopen безвреден: mailbox уже осиротел и
+    //    уничтожится вместе с нашим shared_ptr ниже.
+    for (auto& w : workers_) {
+        if (w.frames) w.frames->reopen();
     }
     workers_.clear();
-    // Detect-mailbox'и камер переживают сервис: переоткрываем.
-    if (manager_) {
-        for (const CameraId& id : cameraIds_) {
-            if (auto* lane = manager_->lane(id)) lane->detect.reopen();
-        }
-    }
     backend_.reset();
     manager_ = nullptr;
-    cameraIds_.clear();
     ARGUS_LOG_INFO("detector: stopped");
 }
 
@@ -84,15 +104,14 @@ std::string DetectorService::lastError() const {
     return lastError_;
 }
 
-void DetectorService::workerLoop(const CameraId cam, CameraManager& cams) {
+void DetectorService::workerLoop(const CameraId cam,
+                                     std::shared_ptr<Mailbox<Frame>> frames) {
     const double minInterval = cfg_.maxFps > 0 ? 1.0 / cfg_.maxFps : 0.0;
     double nextAllowed = 0.0;
 
     while (!stop_) {
-        CameraManager::Lane* lane = cams.lane(cam);
-        if (!lane) break;
-        auto frame = lane->detect.waitNewest();
-        if (!frame) break;  // mailbox закрыт
+        auto frame = frames->waitNewest();
+        if (!frame) break;                 // mailbox закрыт → выходим
         if (stop_) break;
 
         const double t0 = nowSec();
@@ -126,7 +145,6 @@ void DetectorService::workerLoop(const CameraId cam, CameraManager& cams) {
         }
         if (box) box->push(std::move(set));
 
-        // Ограничение частоты запросов к серверу (берегём сеть).
         if (minInterval > 0.0) {
             nextAllowed += minInterval;
             const double now = nowSec();
